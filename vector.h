@@ -66,8 +66,8 @@ public:
     VectorCorrected(Vector<T> vec) : Vector<T>(vec) {}
 
     T dot(const Vector<T> &o) const override {
-        T sum = 0.0f;
-        T c = 0.0f; // коррекция
+        T sum = T(0);
+        T c = T(0); // коррекция
 
         for (size_t i = 0; i < this->n; i++) {
             T y = this->arr[i] * o.data()[i] - c;
