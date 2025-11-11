@@ -5,7 +5,9 @@
 #include "utils.h"
 #include "matrix.h"
 #include "openblas.h"
+#ifndef OPENCL_EXCLUDED
 #include "opencl.h"
+#endif
 #include "openmp.h"
 
 #include "bench.h"
@@ -27,8 +29,10 @@ int main(int argc, char **argv) {
     bool fCPU = false,
          fOpenMP = false,
          fOpenBLAS = false,
+#ifndef OPENCL_EXCLUDED
          fClBlast = false,
          fOpenCL = false,
+#endif
          fFloat = false,
          fDouble = false, 
          fAll = false;
@@ -45,8 +49,10 @@ int main(int argc, char **argv) {
     app.add_flag("--cpu", fCPU, "CPU");
     app.add_flag("--openmp", fOpenMP, "OpenMP");
     app.add_flag("--openblas", fOpenBLAS, "OpenBLAS");
+#ifndef OPENCL_EXCLUDED
     app.add_flag("--opencl", fOpenCL, "OpenCL");
     app.add_flag("--clblast", fClBlast, "CLBlast");
+#endif
 
     app.add_flag("-a,--all", fAll, "All");
 
@@ -59,8 +65,10 @@ int main(int argc, char **argv) {
         fCPU = true;
         fOpenMP = true;
         fOpenBLAS = true;
+#ifndef OPENCL_EXCLUDED
         fOpenCL = true;
         fClBlast = true;
+#endif
     }
 
     using Number = std::variant<float, double>;
@@ -77,14 +85,14 @@ int main(int argc, char **argv) {
 
         auto arrX = Utils::create_array<T>(fM*fK, 1.0);
         auto arrY = Utils::create_array<T>(fK*fN, 1.0);
-        auto arrZ = Utils::create_array<T>(fK*fK);
+        auto arrZ = Utils::create_array<T>(fN*fM);
 
         Utils::randomize_array<T>(arrX, fM*fK, fMin, fMax, fSeed);
         Utils::randomize_array<T>(arrY, fK*fN, fMin, fMax, fSeed);
 
-        auto matY = Matrix(arrY, fK, fN);
-        auto matX = Matrix(arrX, fM, fK);
-        auto matZ = Matrix(arrZ, fK, fK);
+        auto matY = Matrix(arrY, fN, fK);
+        auto matX = Matrix(arrX, fK, fM);
+        auto matZ = Matrix(arrZ, fN, fM);
 
         try {
             json jsonResult = {
@@ -138,6 +146,7 @@ int main(int argc, char **argv) {
                     {"runtime", runtime},
                 });
             }
+#ifndef OPENCL_EXCLUDED
             if (fOpenCL) {
                 auto runtime = "OpenCL";
 
@@ -173,6 +182,7 @@ int main(int argc, char **argv) {
                     {"runtime", runtime},
                 });
             }
+#endif
             std::cout << jsonResult.dump(4) << std::endl;
 
             delete[] arrX;

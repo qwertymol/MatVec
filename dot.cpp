@@ -12,7 +12,9 @@
 #include "vector.h"
 #include "utils.h"
 
+#ifndef OPENCL_EXCLUDED
 #include "opencl.h"
+#endif
 #include "openblas.h"
 #include "openmp.h"
 
@@ -36,8 +38,10 @@ int main(int argc, char **argv) {
         fCPU = false,
         fOpenMP = false,
         fOpenBLAS = false,
+#ifndef OPENCL_EXCLUDED
         fOpenCL = false,
         fClBlast = false,
+#endif
         fFloat = false,
         fDouble = false,
         fAll = false;
@@ -54,8 +58,10 @@ int main(int argc, char **argv) {
     app.add_flag("--cpu", fCPU, "CPU");
     app.add_flag("--openmp", fOpenMP, "OpenMP");
     app.add_flag("--openblas", fOpenBLAS, "OpenBLAS");
+#ifndef OPENCL_EXCLUDED
     app.add_flag("--opencl", fOpenCL, "OpenCL");
     app.add_flag("--clblast", fClBlast, "clBLASt");
+#endif
 
     app.add_flag("-a,--all", fAll, "All");
     app.add_flag("--float", fFloat, "use single precision");
@@ -68,8 +74,10 @@ int main(int argc, char **argv) {
         fCPU = true;
         fOpenMP = true;
         fOpenBLAS = true;
+#ifndef OPENCL_EXCLUDED
         fOpenCL = true;
         fClBlast = true;
+#endif
     }
 
     using Number = std::variant<float, double>;
@@ -114,7 +122,9 @@ int main(int argc, char **argv) {
                     {"gflops", metric.gflops()},
                     {"result", metric.result()},
                     {"runtime", runtime},
+#ifndef OPENCL_EXCLUDED
                     {"version", OpenCL::getCompilerVersion()},
+#endif
                 });
             }
             if (fCPU) {
@@ -128,7 +138,9 @@ int main(int argc, char **argv) {
                     {"gflops", metric.gflops()},
                     {"result", metric.result()},
                     {"runtime", runtime},
+#ifndef OPENCL_EXCLUDED
                     {"version", OpenCL::getCompilerVersion()},
+#endif
                 });
             }
             if (fOpenMP) {
@@ -161,6 +173,7 @@ int main(int argc, char **argv) {
                     {"version", VectorBLAS<>::getOpenBLASVersion()},
                 });
             }
+#ifndef OPENCL_EXCLUDED
             if (fOpenCL) {
                 auto runtime = "OpenCL";
                 std::cerr << "Running " << runtime << ".." << std::endl;
@@ -199,6 +212,7 @@ int main(int argc, char **argv) {
                     {"gpu", OpenCL::getDeviceName(OpenCL::defaultDevice())},
                 });
             }
+#endif
             std::cout << jsonResult.dump(4) << std::endl;
 
             delete[] dataX;

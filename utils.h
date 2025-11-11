@@ -9,11 +9,11 @@
 #include <algorithm>
 #include <unordered_map>
 
-#ifdef _MSC_VER
-#include <intrin.h>
-#else
-#include <cpuid.h>
-#endif
+// #ifdef _MSC_VER
+// #include <intrin.h>
+// #else
+// #include <cpuid.h>
+// #endif
 
 class Utils {
 
@@ -85,14 +85,14 @@ public:
         char cpuName[49] = {0};
         unsigned int regs[4];
 
-        for (int i = 0; i < 3; i++) {
-            #ifdef _MSC_VER
-            __cpuid((int*)regs, 0x80000002 + i);
-            #else
-            __cpuid(0x80000002 + i, regs[0], regs[1], regs[2], regs[3]);
-            #endif
-            std::memcpy(cpuName + i * 16, regs, sizeof(regs));
-        }  
+        // for (int i = 0; i < 3; i++) {
+        //     #ifdef _MSC_VER
+        //     __cpuid((int*)regs, 0x80000002 + i);
+        //     #else
+        //     __cpuid(0x80000002 + i, regs[0], regs[1], regs[2], regs[3]);
+        //     #endif
+        //     std::memcpy(cpuName + i * 16, regs, sizeof(regs));
+        // }  
         
         std::string str(cpuName);
         rtrim(str);
@@ -110,10 +110,10 @@ public:
         return map.at(__cplusplus);
     }
 
-    static std::string getOptimizationFlag() {
-        #ifndef OPT_LEVEL
-            #define OPT_LEVEL "default"
-        #endif
-        return OPT_LEVEL;
-    }
+    // static std::string getOptimizationFlag() {
+    //     #ifndef OPT_LEVEL
+    //         #define OPT_LEVEL "default"
+    //     #endif
+    //     return OPT_LEVEL;
+    // }
 };
